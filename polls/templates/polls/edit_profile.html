@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    <h1>Edit Profile</h1>
+    <p>Update your personal information below.</p>
+
+    <!-- Show any errors if the profile details are not valid. -->
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error-message">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <label for="{{ form.first_name.id_for_label }}">
+            First Name
+        </label>
+        {{ form.first_name }}
+        {{ form.first_name.errors }}
+
+        <label for="{{ form.last_name.id_for_label }}">
+            Last Name
+        </label>
+        {{ form.last_name }}
+        {{ form.last_name.errors }}
+
+        <label for="{{ form.email.id_for_label }}">
+            Email Address
+        </label>
+        {{ form.email }}
+        {{ form.email.errors }}
+
+        <button type="submit">Save Changes</button>
+    </form>
+
+    <div class="poll-home-navigation">
+        <a href="{% url 'polls:profile' %}" class="back-home-button">
+            ← Back to Profile
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

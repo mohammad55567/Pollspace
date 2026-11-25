@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="results-header">
+    <h1>📊 Poll Results</h1>
+    <p>See how everyone voted!</p>
+</div>
+
+<h2>{{ question.question_text }}</h2>
+
+<p class="total-votes">
+    Total Votes: <strong>{{ total_votes }}</strong>
+</p>
+
+<div class="results-list">
+
+    {% for result in choice_results %}
+
+    <div class="result-card">
+
+        <div class="result-info">
+            <strong>{{ result.text }}</strong>
+            <span>{{ result.percentage }}%</span>
+        </div>
+
+        <!-- Set the bar width based on the percentage of votes. -->
+        <div class="progress-bar">
+            <div
+                class="progress-fill"
+                role="progressbar"
+                aria-label="{{ result.text }}"
+                aria-valuenow="{{ result.percentage }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                style="width: {{ result.percentage }}%;">
+            </div>
+        </div>
+
+        <p>
+            {{ result.votes }}
+            vote{{ result.votes|pluralize }}
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="results-actions">
+    <a href="{% url 'polls:detail' question.id %}">
+        ← Back to Poll
+    </a>
+</div>
+
+{% endblock %}

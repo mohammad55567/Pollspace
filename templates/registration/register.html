@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-header">
+    <h1>Join PollSpace 🚀</h1>
+    <p>Create your account to vote, share opinions,
+       and join the conversation.</p>
+</div>
+
+<form method="post" class="auth-form">
+    {% csrf_token %}
+
+    <!-- Show any errors that apply to the whole form. -->
+    {% if form.non_field_errors %}
+        <div class="error-message">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <!-- Display each field with its help text and errors. -->
+    {% for field in form %}
+        <label for="{{ field.id_for_label }}">
+            {{ field.label }}
+        </label>
+
+        {{ field }}
+
+        {% if field.help_text %}
+            <div class="auth-help">
+                {{ field.help_text|safe }}
+            </div>
+        {% endif %}
+
+        {% if field.errors %}
+            <div class="error-message">
+                {{ field.errors }}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <button type="submit">
+        Create Account →
+    </button>
+</form>
+
+<p class="auth-footer">
+    Already have an account?
+    <a href="{% url 'login' %}">Sign In</a>
+</p>
+
+{% endblock %}

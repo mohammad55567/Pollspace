@@ -1,0 +1,683 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="poll-detail-page">
+    <h1>{{ question.question_text }}</h1>
+
+    <section class="voting-section">
+        <h2>Cast Your Vote</h2>
+
+        {% if user.is_authenticated %}
+            {% if has_voted %}
+                <div class="already-voted">
+                    <h3>You have already voted!</h3>
+                    <p>You can only vote once on this poll.</p>
+                    <a href="{% url 'polls:results' question.id %}">
+                        View Results
+                    </a>
+                </div>
+            {% else %}
+                {% if error_message %}
+                    <p class="error-message">{{ error_message }}</p>
+                {% endif %}
+
+                <form action="{% url 'polls:vote' question.id %}" method="post">
+                    {% csrf_token %}
+                    <fieldset>
+                        <legend>Choose your answer:</legend>
+                        {% for choice in question.choice_set.all %}
+                            <div>
+                                <input
+                                    type="radio"
+                                    name="choice"
+                                    id="choice{{ forloop.counter }}"
+                                    value="{{ choice.id }}"
+                                    required
+                                >
+                                <label for="choice{{ forloop.counter }}">
+                                    {{ choice.choice_text }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                    <button type="submit">Vote</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p>You must be logged in to vote on this poll.</p>
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="login-vote-button">
+                Login to Vote
+            </a>
+        {% endif %}
+    </section>
+
+    <hr>
+
+    <div class="poll-home-navigation">
+        <a href="#comments" class="back-home-button">
+            View Comments ({{ question.comments.all|length }})
+        </a>
+    </div>
+
+    <section class="comments-section" id="comments">
+        <h2>Comments ({{ question.comments.all|length }})</h2>
+
+        <div class="comments-list">
+            {% for comment in question.comments.all %}
+                <div class="comment-card" id="comment-{{ comment.id }}">
+                    <div class="comment-header">
+                        <div class="comment-avatar">
+                            {% if comment.user.profile.image %}
+                                <img
+                                    src="{{ comment.user.profile.image.url }}"
+                                    alt="{{ comment.user.username }}'s profile picture"
+                                    class="comment-avatar-image"
+                                >
+                            {% else %}
+                                {{ comment.user.username|first|upper }}
+                            {% endif %}
+                        </div>
+
+                        <div class="comment-user-info">
+                            <strong class="comment-username">
+                                {{ comment.user.username }}
+                            </strong>
+                            {% if comment.user.is_superuser %}
+                                <span class="admin-badge">Admin</span>
+                            {% endif %}
+                            <small class="comment-date">
+                                {{ comment.created_at|date:"d M Y, H:i" }}
+                                {% if comment.is_edited %}· Edited{% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <p class="comment-text">{{ comment.text }}</p>
+
+                    <div
+                        class="reaction-summary"
+                        data-url="{% url 'polls:comment_reactions' comment.id %}"
+                        data-like="{{ comment.like_count }}"
+                        data-love="{{ comment.love_count }}"
+                        data-laugh="{{ comment.laugh_count }}"
+                        data-wow="{{ comment.wow_count }}"
+                        data-sad="{{ comment.sad_count }}"
+                        data-angry="{{ comment.angry_count }}"
+                        data-dislike="{{ comment.dislike_count }}"
+                        hidden
+                    >
+                        <span class="reaction-summary-emojis"></span>
+                        <span class="reaction-summary-total"></span>
+                    </div>
+
+                    <div class="poll-action-toolbar">
+                        {% if user.is_authenticated %}
+                            <div class="reaction-picker">
+                                <form method="post" action="{% url 'polls:react_to_comment' comment.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="reaction" value="{{ comment.current_user_reactions.0.reaction|default:'like' }}">
+                                    <button type="submit" class="comment-reaction-button">
+                                        {% with selected=comment.current_user_reactions.0.reaction %}
+                                            {% if selected == "love" %}❤️ Love
+                                            {% elif selected == "laugh" %}😂 Haha
+                                            {% elif selected == "wow" %}😮 Wow
+                                            {% elif selected == "sad" %}😢 Sad
+                                            {% elif selected == "angry" %}😡 Angry
+                                            {% elif selected == "dislike" %}👎 Dislike
+                                            {% else %}👍 Like{% endif %}
+                                        {% endwith %}
+                                    </button>
+                                </form>
+
+                                <div class="reaction-menu">
+                                    {% for value, emoji in reaction_options %}
+                                        <form method="post" action="{% url 'polls:react_to_comment' comment.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="reaction" value="{{ value }}">
+                                            <button type="submit" title="{{ value }}" aria-label="{{ value }}">
+                                                {{ emoji }}
+                                            </button>
+                                        </form>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="poll-action-button"
+                                onclick="togglePollForm('reply-comment-{{ comment.id }}')"
+                            >
+                                Reply
+                            </button>
+
+                            {% if user == comment.user %}
+                                <button
+                                    type="button"
+                                    class="poll-action-button"
+                                    onclick="togglePollForm('edit-comment-form-{{ comment.id }}')"
+                                >
+                                    ✎ Edit
+                                </button>
+
+                                <form
+                                    method="post"
+                                    action="{% url 'polls:delete_comment' comment.id %}"
+                                    onsubmit="return openDeleteModal(event, 'comment');"
+                                >
+                                    {% csrf_token %}
+                                    <input type="hidden" name="from_detail" value="1">
+
+                                    <button
+                                        type="submit"
+                                        class="poll-action-button delete-action-button"
+                                    >
+                                        🗑 Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <div id="reply-comment-{{ comment.id }}" class="poll-collapsible-form" hidden>
+                            <form
+                                action="{% url 'polls:add_reply' question.id comment.id %}"
+                                method="post"
+                                class="reply-form"
+                            >
+                                {% csrf_token %}
+                                <label for="reply-text-{{ comment.id }}">
+                                    Reply to {{ comment.user.username }}
+                                </label>
+                                <textarea
+                                    name="text"
+                                    id="reply-text-{{ comment.id }}"
+                                    rows="3"
+                                    maxlength="1000"
+                                    placeholder="Write your reply..."
+                                    required
+                                ></textarea>
+                                <button type="submit">Post Reply</button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    {% if user == comment.user %}
+                        <div id="edit-comment-form-{{ comment.id }}" class="poll-collapsible-form" hidden>
+                            <form
+                                method="post"
+                                action="{% url 'polls:edit_comment' comment.id %}"
+                                class="inline-edit-form"
+                            >
+                                {% csrf_token %}
+                                <input type="hidden" name="inline_edit" value="1">
+                                <label for="edit-comment-{{ comment.id }}">
+                                    Edit your comment
+                                </label>
+                                <textarea
+                                    id="edit-comment-{{ comment.id }}"
+                                    name="text"
+                                    rows="3"
+                                    maxlength="1000"
+                                    required
+                                >{{ comment.text }}</textarea>
+                                <div class="inline-edit-buttons">
+                                    <button type="submit">Save Changes</button>
+                                    <button
+                                        type="button"
+                                        class="inline-edit-cancel"
+                                        onclick="togglePollForm('edit-comment-form-{{ comment.id }}')"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    <div class="social-replies">
+                        {% for reply in comment.replies.all %}
+                            <div class="social-reply" id="reply-{{ reply.id }}">
+                                <div class="comment-avatar">
+                                    {% if reply.user.profile.image %}
+                                        <img
+                                            src="{{ reply.user.profile.image.url }}"
+                                            alt="{{ reply.user.username }}'s profile picture"
+                                            class="comment-avatar-image"
+                                        >
+                                    {% else %}
+                                        {{ reply.user.username|first|upper }}
+                                    {% endif %}
+                                </div>
+
+                                <div class="social-reply-content">
+                                    <div class="social-reply-bubble">
+                                        <div class="social-reply-heading">
+                                            <strong class="comment-username">
+                                                {{ reply.user.username }}
+                                            </strong>
+
+                                            {% if reply.user.is_superuser %}
+                                                <span class="admin-badge">Admin</span>
+                                            {% endif %}
+
+                                            <span class="reply-recipient">
+                                                ↪
+                                                {% if reply.reply_to %}
+                                                    {{ reply.reply_to.user.username }}
+                                                {% else %}
+                                                    {{ comment.user.username }}
+                                                {% endif %}
+                                            </span>
+                                        </div>
+
+                                        <p class="comment-text">{{ reply.text }}</p>
+                                    </div>
+
+                                    <div
+                                        class="reaction-summary"
+                                        data-url="{% url 'polls:comment_reactions' reply.id %}"
+                                        data-like="{{ reply.like_count }}"
+                                        data-love="{{ reply.love_count }}"
+                                        data-laugh="{{ reply.laugh_count }}"
+                                        data-wow="{{ reply.wow_count }}"
+                                        data-sad="{{ reply.sad_count }}"
+                                        data-angry="{{ reply.angry_count }}"
+                                        data-dislike="{{ reply.dislike_count }}"
+                                        hidden
+                                    >
+                                        <span class="reaction-summary-emojis"></span>
+                                        <span class="reaction-summary-total"></span>
+                                    </div>
+
+                                    <div class="social-reply-actions">
+                                        <small class="comment-date">
+                                            {{ reply.created_at|date:"d M Y, H:i" }}
+                                            {% if reply.is_edited %}· Edited{% endif %}
+                                        </small>
+
+                                        <div class="poll-action-toolbar">
+                                            {% if user.is_authenticated %}
+                                                <div class="reaction-picker">
+                                                    <form method="post" action="{% url 'polls:react_to_comment' reply.id %}">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="reaction" value="{{ reply.current_user_reactions.0.reaction|default:'like' }}">
+                                                        <button type="submit" class="comment-reaction-button">
+                                                            {% with selected=reply.current_user_reactions.0.reaction %}
+                                                                {% if selected == "love" %}❤️ Love
+                                                                {% elif selected == "laugh" %}😂 Haha
+                                                                {% elif selected == "wow" %}😮 Wow
+                                                                {% elif selected == "sad" %}😢 Sad
+                                                                {% elif selected == "angry" %}😡 Angry
+                                                                {% elif selected == "dislike" %}👎 Dislike
+                                                                {% else %}👍 Like{% endif %}
+                                                            {% endwith %}
+                                                        </button>
+                                                    </form>
+
+                                                    <div class="reaction-menu">
+                                                        {% for value, emoji in reaction_options %}
+                                                            <form method="post" action="{% url 'polls:react_to_comment' reply.id %}">
+                                                                {% csrf_token %}
+                                                                <input type="hidden" name="reaction" value="{{ value }}">
+                                                                <button type="submit" title="{{ value }}" aria-label="{{ value }}">
+                                                                    {{ emoji }}
+                                                                </button>
+                                                            </form>
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    class="poll-action-button"
+                                                    onclick="togglePollForm('reply-form-{{ reply.id }}')"
+                                                >
+                                                    Reply
+                                                </button>
+
+                                                {% if user == reply.user %}
+                                                    <button
+                                                        type="button"
+                                                        class="poll-action-button"
+                                                        onclick="togglePollForm('edit-reply-form-{{ reply.id }}')"
+                                                    >
+                                                        ✎ Edit
+                                                    </button>
+
+                                                    <form
+                                                        method="post"
+                                                        action="{% url 'polls:delete_comment' reply.id %}"
+                                                        onsubmit="return openDeleteModal(event, 'reply');"
+                                                    >
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="from_detail" value="1">
+
+                                                        <button
+                                                            type="submit"
+                                                            class="poll-action-button delete-action-button"
+                                                        >
+                                                            🗑 Delete
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+
+                                        {% if user.is_authenticated %}
+                                            <div id="reply-form-{{ reply.id }}" class="poll-collapsible-form" hidden>
+                                                <form
+                                                    action="{% url 'polls:add_reply' question.id reply.id %}"
+                                                    method="post"
+                                                    class="reply-form"
+                                                >
+                                                    {% csrf_token %}
+                                                    <label for="reply-text-{{ reply.id }}">
+                                                        Reply to {{ reply.user.username }}
+                                                    </label>
+                                                    <textarea
+                                                        name="text"
+                                                        id="reply-text-{{ reply.id }}"
+                                                        rows="3"
+                                                        maxlength="1000"
+                                                        placeholder="Write your reply..."
+                                                        required
+                                                    ></textarea>
+                                                    <button type="submit">Post Reply</button>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+
+                                        {% if user == reply.user %}
+                                            <div id="edit-reply-form-{{ reply.id }}" class="poll-collapsible-form" hidden>
+                                                <form
+                                                    method="post"
+                                                    action="{% url 'polls:edit_comment' reply.id %}"
+                                                    class="inline-edit-form"
+                                                >
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="inline_edit" value="1">
+                                                    <label for="edit-reply-{{ reply.id }}">
+                                                        Edit your reply
+                                                    </label>
+                                                    <textarea
+                                                        id="edit-reply-{{ reply.id }}"
+                                                        name="text"
+                                                        rows="3"
+                                                        maxlength="1000"
+                                                        required
+                                                    >{{ reply.text }}</textarea>
+                                                    <div class="inline-edit-buttons">
+                                                        <button type="submit">Save Changes</button>
+                                                        <button
+                                                            type="button"
+                                                            class="inline-edit-cancel"
+                                                            onclick="togglePollForm('edit-reply-form-{{ reply.id }}')"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="comments-empty">
+                    <p>No comments yet. Be the first to comment!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <hr>
+
+    <section class="leave-comment-section">
+        <h2>Leave a Comment</h2>
+
+        {% if user.is_authenticated %}
+            <form action="{% url 'polls:add_comment' question.id %}" method="post">
+                {% csrf_token %}
+
+                {% if comment_form.text.errors %}
+                    {{ comment_form.text.errors }}
+                {% endif %}
+
+                <p><label for="id_comment_text">Your Comment:</label></p>
+                <textarea
+                    name="text"
+                    id="id_comment_text"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="Write your comment..."
+                    required
+                >{{ comment_form.text.value|default_if_none:"" }}</textarea>
+
+                <p><button type="submit">Post Comment</button></p>
+            </form>
+        {% else %}
+            <p>
+                Please
+                <a href="{% url 'login' %}?next={{ request.path|urlencode }}">login</a>
+                to leave a comment.
+            </p>
+        {% endif %}
+    </section>
+
+    <hr>
+
+    <div class="poll-home-navigation">
+        <a href="{% url 'polls:index' %}" class="back-home-button">
+            ← Back to Home
+        </a>
+    </div>
+</section>
+
+<script>
+function togglePollForm(id) {
+    const form = document.getElementById(id);
+
+    if (form) {
+        form.hidden = !form.hidden;
+    }
+}
+
+document.querySelectorAll(".reaction-summary").forEach(function(summary) {
+    const emojis = {
+        like: "👍",
+        love: "❤️",
+        laugh: "😂",
+        wow: "😮",
+        sad: "😢",
+        angry: "😡",
+        dislike: "👎"
+    };
+
+    const counts = Object.keys(emojis).map(function(name) {
+        return {
+            name: name,
+            count: Number(summary.dataset[name] || 0)
+        };
+    });
+
+    const activeReactions = counts.filter(function(item) {
+        return item.count > 0;
+    });
+
+    if (activeReactions.length === 0) {
+        return;
+    }
+
+    activeReactions.sort(function(a, b) {
+        return b.count - a.count;
+    });
+
+    const container = summary.querySelector(".reaction-summary-emojis");
+    container.textContent = "";
+
+    summary.querySelector(".reaction-summary-total").textContent = "";
+
+    const usersList = document.createElement("div");
+    usersList.className = "reaction-users-list";
+    usersList.hidden = true;
+
+    let selectedReaction = null;
+    let requestNumber = 0;
+
+    activeReactions.forEach(function(item) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "reaction-count-button";
+        button.textContent = emojis[item.name] + " " + item.count;
+        button.title = "View people who reacted";
+        button.setAttribute("aria-expanded", "false");
+
+        button.addEventListener("click", async function() {
+            const currentRequest = ++requestNumber;
+
+            container.querySelectorAll("button").forEach(function(otherButton) {
+                otherButton.setAttribute("aria-expanded", "false");
+            });
+
+            if (selectedReaction === item.name && !usersList.hidden) {
+                usersList.hidden = true;
+                selectedReaction = null;
+                return;
+            }
+
+            selectedReaction = item.name;
+            button.setAttribute("aria-expanded", "true");
+            usersList.hidden = false;
+            usersList.textContent = "Loading...";
+
+            try {
+                const response = await fetch(summary.dataset.url);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load reactions");
+                }
+
+                const data = await response.json();
+
+                if (currentRequest !== requestNumber) {
+                    return;
+                }
+
+                const reaction = data.reactions[item.name];
+
+                usersList.textContent = "";
+
+                const heading = document.createElement("strong");
+
+                heading.textContent =
+                    emojis[item.name] + " " +
+                    item.name.charAt(0).toUpperCase() +
+                    item.name.slice(1);
+
+                usersList.appendChild(heading);
+
+                if (reaction && reaction.users.length > 0) {
+                    reaction.users.forEach(function(username) {
+                        const userRow = document.createElement("div");
+
+                        userRow.className = "reaction-user-row";
+                        userRow.textContent = username;
+
+                        usersList.appendChild(userRow);
+                    });
+                } else {
+                    usersList.append("No reactions yet.");
+                }
+
+            } catch (error) {
+                if (currentRequest === requestNumber) {
+                    usersList.textContent = "Unable to load users.";
+                }
+            }
+        });
+
+        container.appendChild(button);
+    });
+
+    summary.appendChild(usersList);
+    summary.hidden = false;
+
+    document.addEventListener("click", function(event) {
+        if (!summary.contains(event.target)) {
+            usersList.hidden = true;
+            selectedReaction = null;
+            requestNumber++;
+
+            container.querySelectorAll("button").forEach(function(otherButton) {
+                otherButton.setAttribute("aria-expanded", "false");
+            });
+        }
+    });
+
+});
+</script>
+<dialog id="deleteModal" class="delete-modal">
+    <div class="delete-modal-icon">🗑️</div>
+
+    <h2 id="deleteModalTitle">Delete comment?</h2>
+
+    <p id="deleteModalMessage"></p>
+
+    <p class="delete-modal-warning">
+        This action cannot be undone.
+    </p>
+
+    <div class="delete-modal-actions">
+        <button type="button" class="modal-cancel"
+                onclick="closeDeleteModal()">
+            Cancel
+        </button>
+
+        <button type="button" class="modal-delete"
+                onclick="confirmDelete()">
+            Delete
+        </button>
+    </div>
+</dialog>
+
+<script>
+    let selectedDeleteForm = null;
+
+    function openDeleteModal(event, type) {
+        event.preventDefault();
+
+        selectedDeleteForm = event.currentTarget;
+
+        document.getElementById("deleteModalTitle").textContent =
+            type === "reply" ? "Delete reply?" : "Delete comment?";
+
+        document.getElementById("deleteModalMessage").textContent =
+            type === "reply"
+                ? "Are you sure you want to delete this reply?"
+                : "Are you sure you want to delete this comment and its replies?";
+
+        document.getElementById("deleteModal").showModal();
+
+        return false;
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("deleteModal").close();
+        selectedDeleteForm = null;
+    }
+
+    function confirmDelete() {
+        if (selectedDeleteForm) {
+            selectedDeleteForm.submit();
+        }
+    }
+</script>
+
+
+{% endblock %}

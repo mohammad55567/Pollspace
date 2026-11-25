@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    {% if messages %}
+        <div class="profile-messages">
+            {% for message in messages %}
+                <div class="profile-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="profile-header">
+
+        <!-- Show the profile photo or the first letter of the username. -->
+        <div class="profile-avatar">
+            {% if user_profile.image %}
+                <img
+                    src="{{ user_profile.image.url }}"
+                    alt="{{ user.username }}'s profile picture"
+                    class="profile-avatar-image"
+                >
+            {% else %}
+                {{ user.username|first|upper }}
+            {% endif %}
+        </div>
+
+        <div class="profile-info">
+            <h1>{{ user.username }}</h1>
+            <p>PollSpace Member</p>
+            <p>Joined {{ user.date_joined|date:"d M Y" }}</p>
+
+            <!-- Submit the form automatically when a photo is selected. -->
+            <form
+                method="post"
+                action="{% url 'polls:upload_profile_picture' %}"
+                enctype="multipart/form-data"
+                class="profile-picture-form"
+            >
+                {% csrf_token %}
+
+                <label
+                    for="profile-picture-input"
+                    class="profile-picture-button"
+                >
+                    {% if user_profile.image %}
+                        Change Photo
+                    {% else %}
+                        Upload Photo
+                    {% endif %}
+                </label>
+
+                <input
+                    type="file"
+                    id="profile-picture-input"
+                    name="image"
+                    accept="image/*"
+                    required
+                    onchange="this.form.submit()"
+                    hidden
+                >
+            </form>
+
+            <!-- Remove the photo after confirmation. -->
+            {% if user_profile.image %}
+                <form
+                    method="post"
+                    action="{% url 'polls:upload_profile_picture' %}"
+                    class="profile-remove-form"
+                >
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="image-clear"
+                        value="on"
+                    >
+
+                    <button
+                        type="button"
+                        class="profile-remove-button"
+                        onclick="openPhotoDeleteModal(this)"
+                    >
+                        Remove Photo
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-stats">
+        <div class="profile-stat-card">
+            <h2>{{ total_votes }}</h2>
+            <p>Votes</p>
+        </div>
+
+        <div class="profile-stat-card">
+            <h2>{{ total_comments }}</h2>
+            <p>Comments</p>
+        </div>
+    </div>
+
+    <section class="profile-section">
+        <h2>My Voting History</h2>
+
+        {% for vote in user_votes %}
+            <div class="profile-activity-card">
+                <h3>{{ vote.question.question_text }}</h3>
+
+                <a href="{% url 'polls:results' vote.question.id %}">
+                    View Results
+                </a>
+            </div>
+        {% empty %}
+            <p>You haven't voted on any polls yet.</p>
+        {% endfor %}
+    </section>
+
+    <section class="profile-section">
+        <h2>My Comments</h2>
+
+        {% for comment in user_comments %}
+            <div class="profile-activity-card">
+                <h3>{{ comment.question.question_text }}</h3>
+
+                <p>{{ comment.text }}</p>
+
+                <!-- Show whether the comment is visible to other users. -->
+                {% if comment.is_visible %}
+                    <span class="profile-comment-visible">
+                        Visible
+                    </span>
+                {% else %}
+                    <span class="profile-comment-hidden">
+                        Hidden by Admin
+                    </span>
+                {% endif %}
+
+                <p class="profile-activity-date">
+                    {{ comment.created_at|date:"d M Y, H:i" }}
+                </p>
+
+                <div class="profile-comment-actions">
+                    <a
+                        href="{% url 'polls:edit_comment' comment.id %}"
+                        class="back-home-button"
+                    >
+                        ✎ Edit Comment
+                    </a>
+
+                    <form
+                        method="post"
+                        action="{% url 'polls:delete_comment' comment.id %}"
+                        class="delete-comment-form"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="button"
+                            class="delete-comment-button"
+                            onclick="openDeleteModal(this)"
+                        >
+                            Delete Comment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p>You haven't posted any comments yet.</p>
+        {% endfor %}
+    </section>
+
+    <div class="profile-actions">
+
+        <a href="{% url 'polls:edit_profile' %}" class="back-home-button">
+            ✎ Edit Profile
+        </a>
+
+        <a href="{% url 'polls:change_password' %}" class="back-home-button">
+            Change Password
+        </a>
+
+        <a href="{% url 'polls:index' %}" class="back-home-button">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Comment deletion confirmation. -->
+<dialog
+    id="delete-comment-modal"
+    class="delete-modal"
+    aria-labelledby="delete-modal-title"
+    aria-describedby="delete-modal-description"
+>
+    <div class="delete-modal-content">
+        <div class="delete-modal-icon">!</div>
+
+        <h2 id="delete-modal-title">Delete Comment?</h2>
+
+        <p id="delete-modal-description">
+            Are you sure you want to delete this comment?
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-modal-actions">
+            <button
+                type="button"
+                class="delete-modal-cancel"
+                onclick="closeDeleteModal()"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="delete-modal-confirm"
+                onclick="confirmDeleteComment()"
+            >
+                Delete Comment
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Profile picture removal confirmation. -->
+<dialog
+    id="delete-photo-modal"
+    class="delete-modal"
+    aria-labelledby="delete-photo-title"
+    aria-describedby="delete-photo-description"
+>
+    <div class="delete-modal-content">
+        <div class="delete-modal-icon">🗑️</div>
+
+        <h2 id="delete-photo-title">Remove Profile Picture?</h2>
+
+        <p id="delete-photo-description">
+            Are you sure you want to remove your profile picture?
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-modal-actions">
+            <button
+                type="button"
+                class="delete-modal-cancel"
+                onclick="closePhotoDeleteModal()"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="delete-modal-confirm"
+                onclick="confirmDeletePhoto()"
+            >
+                Remove Photo
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    let selectedDeleteForm = null;
+    let selectedPhotoForm = null;
+
+    const deleteModal = document.getElementById("delete-comment-modal");
+    const photoModal = document.getElementById("delete-photo-modal");
+
+    function openDeleteModal(button) {
+        selectedDeleteForm = button.closest("form");
+        deleteModal.showModal();
+    }
+
+    function closeDeleteModal() {
+        deleteModal.close();
+        selectedDeleteForm = null;
+    }
+
+    function confirmDeleteComment() {
+        if (!selectedDeleteForm) {
+            return;
+        }
+
+        const form = selectedDeleteForm;
+        selectedDeleteForm = null;
+        deleteModal.close();
+        form.requestSubmit();
+    }
+
+    deleteModal.addEventListener("close", function() {
+        selectedDeleteForm = null;
+    });
+
+    function openPhotoDeleteModal(button) {
+        selectedPhotoForm = button.closest("form");
+        photoModal.showModal();
+    }
+
+    function closePhotoDeleteModal() {
+        photoModal.close();
+        selectedPhotoForm = null;
+    }
+
+    function confirmDeletePhoto() {
+        if (!selectedPhotoForm) {
+            return;
+        }
+
+        const form = selectedPhotoForm;
+        selectedPhotoForm = null;
+        photoModal.close();
+        form.requestSubmit();
+    }
+
+    photoModal.addEventListener("close", function() {
+        selectedPhotoForm = null;
+    });
+</script>
+
+{% endblock %}

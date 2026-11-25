@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-header">
+    <h1>Welcome Back 👋</h1>
+    <p>Sign in to your PollSpace account to vote and join discussions.</p>
+</div>
+
+<form method="post" class="auth-form">
+    {% csrf_token %}
+
+    <!-- Show an error message if login fails. -->
+    {% if form.errors %}
+        <p class="error-message">
+            Incorrect username or password. Please try again.
+        </p>
+    {% endif %}
+
+    <label for="id_username">Username</label>
+    {{ form.username }}
+
+    <label for="id_password">Password</label>
+    {{ form.password }}
+
+    <!-- Return the user to the page they originally requested. -->
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <button type="submit">
+        Sign In →
+    </button>
+</form>
+
+<p class="auth-footer">
+    Don't have an account?
+    <a href="{% url 'polls:register' %}">Create an account</a>
+</p>
+
+{% endblock %}

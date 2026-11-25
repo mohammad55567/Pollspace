@@ -1,0 +1,315 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Admin Login | PollSpace{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<style>
+    body.login {
+        background: radial-gradient(
+            circle at top,
+            #252650,
+            #0b1120 70%
+        );
+        min-height: 100vh;
+        font-family: Arial, sans-serif;
+    }
+
+    body.login #container {
+        width: 440px;
+        max-width: calc(100% - 32px);
+        margin: 60px auto;
+        background: #151e30;
+        border: 1px solid #334155;
+        border-radius: 24px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    body.login #header {
+        display: none;
+    }
+
+    body.login #content {
+        padding: 35px;
+    }
+
+    .login-brand {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .login-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 16px;
+        background: linear-gradient(135deg, #818cf8, #4f46e5);
+        color: white;
+        border-radius: 18px;
+        font-size: 34px;
+        font-weight: 800;
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.35);
+    }
+
+    .login-brand h1 {
+        color: #ffffff;
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .login-brand h1 span {
+        color: #818cf8;
+    }
+
+    .login-brand small {
+        display: block;
+        color: #a5b4fc;
+        font-size: 11px;
+        letter-spacing: 3px;
+        margin-top: 8px;
+    }
+
+    .login-heading {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .login-description {
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .login-field {
+        margin-bottom: 20px;
+    }
+
+    .login-field label {
+        display: block;
+        color: #e2e8f0;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .login-field input {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        background: #0b1120;
+        color: #ffffff;
+        border: 1px solid #475569;
+        border-radius: 10px;
+        font-size: 15px;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+    }
+
+    .login-field input:focus {
+        border-color: #818cf8;
+        outline: 3px solid rgba(129, 140, 248, 0.15);
+    }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+    .password-wrapper input {
+        padding-right: 65px;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: #a5b4fc;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .admin-login-button {
+        width: 100%;
+        min-height: 48px;
+        padding: 14px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .admin-login-button:hover {
+        background: linear-gradient(135deg, #818cf8, #6366f1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .secure-access {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 20px;
+    }
+
+    .login-back {
+        text-align: center;
+        border-top: 1px solid #334155;
+        margin-top: 25px;
+        padding-top: 22px;
+    }
+
+    .login-back a {
+        color: #a5b4fc;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .login-back a:hover {
+        color: #ffffff;
+    }
+
+    .login-error {
+        background: rgba(220, 38, 38, 0.12);
+        color: #fca5a5;
+        border: 1px solid #7f1d1d;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .login-error ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .login-footer {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 25px;
+    }
+
+    @media (max-width: 480px) {
+        body.login #container {
+            margin: 25px auto;
+        }
+
+        body.login #content {
+            padding: 25px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+
+<div class="login-brand">
+    <div class="login-logo">P</div>
+    <h1>PollSpace<span>.</span></h1>
+    <small>ADMINISTRATION PORTAL</small>
+</div>
+
+<h2 class="login-heading">Welcome back</h2>
+
+<p class="login-description">
+    Sign in to manage your PollSpace platform.
+</p>
+
+{% if form.errors %}
+    <div class="login-error" role="alert">
+        {{ form.non_field_errors }}
+        {{ form.username.errors }}
+        {{ form.password.errors }}
+    </div>
+{% endif %}
+
+<form action="{{ app_path }}" method="post" id="login-form">
+    {% csrf_token %}
+
+    <div class="login-field">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+    </div>
+
+    <div class="login-field">
+        <label for="id_password">Password</label>
+
+        <div class="password-wrapper">
+            {{ form.password }}
+
+            <button type="button"
+                    class="password-toggle"
+                    onclick="togglePassword(this)"
+                    aria-pressed="false">
+                Show
+            </button>
+        </div>
+    </div>
+
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <button type="submit" class="admin-login-button">
+        Sign in to Dashboard →
+    </button>
+</form>
+
+<div class="secure-access">
+    🔒 Administrator access only
+</div>
+
+<div class="login-back">
+    <a href="{% url 'polls:index' %}">
+        ← Back to PollSpace
+    </a>
+</div>
+
+<div class="login-footer">
+    Developed by Mohammad Alabd Alfattah
+</div>
+
+<script>
+    function togglePassword(button) {
+        const password = document.getElementById("id_password");
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "Hide";
+            button.setAttribute("aria-pressed", "true");
+        } else {
+            password.type = "password";
+            button.textContent = "Show";
+            button.setAttribute("aria-pressed", "false");
+        }
+    }
+</script>
+
+{% endblock %}
+
+{% block footer %}{% endblock %}

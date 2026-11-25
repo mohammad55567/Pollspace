@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    <h1>Edit Comment</h1>
+    <p>Update your comment below.</p>
+
+    <!-- Show the poll this comment belongs to. -->
+    <div class="profile-activity-card">
+        <h3>{{ comment.question.question_text }}</h3>
+    </div>
+
+    <!-- Django checks the updated comment before saving it. -->
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error-message">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <label for="{{ form.text.id_for_label }}">
+            Your Comment
+        </label>
+
+        {{ form.text }}
+        {{ form.text.errors }}
+
+        <button type="submit">
+            Save Changes
+        </button>
+    </form>
+
+    <div class="poll-home-navigation">
+        <a href="{% url 'polls:profile' %}" class="back-home-button">
+            ← Back to Profile
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

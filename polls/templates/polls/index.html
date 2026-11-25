@@ -1,0 +1,112 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Welcome to PollSpace</h1>
+<p>Choose a poll below to vote:</p>
+
+<!-- Let users search for polls and change their order. -->
+<form method="get" class="poll-search">
+
+    <input
+        type="search"
+        name="search"
+        placeholder="Search polls..."
+        value="{{ search_query }}"
+        aria-label="Search polls"
+    >
+
+    <select name="sort" aria-label="Sort polls">
+
+        <option value="newest"
+            {% if sort_by == "newest" %}selected{% endif %}>
+            Newest First
+        </option>
+
+        <option value="oldest"
+            {% if sort_by == "oldest" %}selected{% endif %}>
+            Oldest First
+        </option>
+
+        <option value="popular"
+            {% if sort_by == "popular" %}selected{% endif %}>
+            Most Votes
+        </option>
+
+    </select>
+
+    <button type="submit">Apply</button>
+
+</form>
+
+{% if latest_question_list %}
+
+    <ul class="poll-list">
+
+        {% for question in latest_question_list %}
+
+            <li class="poll-card">
+
+                <div class="poll-card-content">
+
+                    <span class="poll-label">POLL</span>
+
+                    <h2>{{ question.question_text }}</h2>
+
+                    <p class="poll-votes">
+                        Total Votes: {{ question.total_votes }}
+                    </p>
+
+                    <!-- Show results instead of the vote button if the user has voted. -->
+                    {% if question.has_user_voted %}
+
+                        <p class="poll-status">
+                            ✓ Already Voted
+                        </p>
+
+                        <a href="{% url 'polls:results' question.id %}"
+                           class="poll-vote-button">
+                            View Results
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'polls:detail' question.id %}"
+                           class="poll-vote-button">
+                            Vote Now
+                        </a>
+
+                    {% endif %}
+
+                    <a href="{% url 'polls:detail' question.id %}#comments"
+                       class="poll-comments-button">
+                        View Comments
+                    </a>
+
+                </div>
+
+            </li>
+
+        {% endfor %}
+
+    </ul>
+
+{% else %}
+
+    <!-- Show a different message when a search has no results. -->
+    {% if search_query %}
+
+        <p>
+            No polls found matching "{{ search_query }}".
+        </p>
+
+    {% else %}
+
+        <p>No polls are available.</p>
+
+    {% endif %}
+
+{% endif %}
+
+{% endblock %}

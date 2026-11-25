@@ -1,0 +1,99 @@
+
+{% extends "admin/change_list.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<style>
+    /* Style the comments table and search box. */
+    #content h1 {
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 25px;
+    }
+
+    #changelist {
+        border: 1px solid var(--hairline-color);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    #changelist-search {
+        padding: 20px;
+        background: var(--darkened-bg);
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    #searchbar {
+        padding: 12px 15px;
+        border: 1px solid #6366f1;
+        border-radius: 10px;
+    }
+
+    #changelist #result_list thead th {
+        background: #252d4a;
+        color: #e0e7ff;
+        padding: 17px 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    #changelist #result_list thead th a {
+        color: #e0e7ff;
+    }
+
+    #changelist #result_list tbody th,
+    #changelist #result_list tbody td {
+        padding: 17px 15px;
+        vertical-align: middle;
+    }
+
+    #changelist #result_list tbody tr:hover {
+        background: rgba(99, 102, 241, 0.12);
+    }
+
+    #changelist #result_list tbody a {
+        color: #a5b4fc;
+        font-weight: 700;
+    }
+
+    /* Style the admin filters and pagination. */
+    #changelist-filter {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #changelist-filter h2 {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 17px;
+        font-weight: 700;
+    }
+
+    #changelist .actions {
+        padding: 15px;
+    }
+
+    #changelist .paginator {
+        padding: 18px;
+        border-top: 1px solid var(--hairline-color);
+    }
+
+    /* Allow horizontal scrolling on smaller screens. */
+    @media (max-width: 767px) {
+        #changelist-form {
+            overflow-x: auto;
+        }
+
+        #changelist table {
+            min-width: 700px;
+        }
+
+        #content h1 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}

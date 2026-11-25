@@ -1,0 +1,184 @@
+
+{% extends "admin/change_list.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<style>
+    /* Style the questions table and search box. */
+    #content h1 {
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 25px;
+    }
+
+    #changelist {
+        border: 1px solid var(--hairline-color);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    #changelist-search {
+        padding: 20px;
+        background: var(--darkened-bg);
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    #searchbar {
+        padding: 12px 15px;
+        border: 1px solid #6366f1;
+        border-radius: 10px;
+    }
+
+    #changelist table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #changelist #result_list thead th {
+        background: #252d4a;
+        color: #e0e7ff;
+        padding: 17px 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    #changelist #result_list thead th a {
+        color: #e0e7ff;
+    }
+
+    #changelist table tbody td,
+    #changelist table tbody th {
+        padding: 17px 15px;
+        vertical-align: middle;
+    }
+
+    #changelist table tbody tr:hover {
+        background: rgba(99, 102, 241, 0.12);
+    }
+
+    #changelist table tbody th a {
+        color: #a5b4fc;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    #changelist table tbody th a:hover {
+        color: #c4b5fd;
+        text-decoration: underline;
+    }
+
+    /* Show different colours for published and scheduled polls. */
+    .poll-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .poll-status-published {
+        background: #166534;
+        color: #ffffff;
+    }
+
+    .poll-status-scheduled {
+        background: #92400e;
+        color: #ffffff;
+    }
+
+    .poll-vote-badge {
+        display: inline-block;
+        background: #312e81;
+        color: #e0e7ff;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Style the results button and its disabled state. */
+    .poll-results-button {
+        display: inline-block;
+        background: linear-gradient(
+            135deg,
+            #6366f1,
+            #7c3aed
+        );
+        color: white !important;
+        padding: 9px 15px;
+        border-radius: 9px;
+        text-decoration: none !important;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .poll-results-button:hover {
+        background: #4338ca;
+        color: white !important;
+    }
+
+    .poll-results-disabled {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    #changelist-filter {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #changelist-filter h2 {
+        background: linear-gradient(
+            135deg,
+            #4f46e5,
+            #7c3aed
+        );
+        color: white;
+        padding: 17px;
+        font-weight: 700;
+    }
+
+    .object-tools a {
+        background: linear-gradient(
+            135deg,
+            #6366f1,
+            #7c3aed
+        );
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-weight: 700;
+    }
+
+    .object-tools a:hover {
+        background: #4338ca;
+    }
+
+    #changelist .actions {
+        padding: 15px;
+    }
+
+    #changelist .paginator {
+        padding: 18px;
+        border-top: 1px solid var(--hairline-color);
+    }
+
+    /* Allow the table to scroll on smaller screens. */
+    @media (max-width: 767px) {
+        #changelist-form {
+            overflow-x: auto;
+        }
+
+        #changelist table {
+            min-width: 750px;
+        }
+
+        #content h1 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
