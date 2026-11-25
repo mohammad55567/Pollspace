@@ -231,7 +231,7 @@ On macOS or Linux:
 export DJANGO_SECRET_KEY=$(python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
 ```
 
-Use `python3` instead of `python`, or vice versa, if required by your system. Run the remaining setup commands in the same terminal. Set the variable again in a new terminal if it is not already configured.
+Use `python` or `python3`, depending on your system. Run all setup commands in the same terminal. If you open a new terminal, configure the secret key again if required.
 
 ### Step 6 – Apply Database Migrations
 
@@ -575,25 +575,6 @@ python3 manage.py check
 
 The system check on 25 November 2026 reported no issues (0 silenced).
 
-## 11. Future Improvements
-
-Possible future improvements include:
-
-- Adding password reset through email.
-
-- Adding pagination for polls and comments.
-
-- Improving poll filtering options.
-
-- Adding more detailed statistics to the admin dashboard.
-
-- Improving accessibility and mobile responsiveness.
-
-- Adding automated tests for the custom admin poll results page.
-
-- Adding more tests for profile picture replacement and removal.
-
-- Adding automated tests for reactions and browser-based confirmation dialogs.
 
 ---
 
